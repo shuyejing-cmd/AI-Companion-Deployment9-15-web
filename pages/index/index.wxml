@@ -1,0 +1,31 @@
+<!-- 给整个页面一个全局背景 -->
+<view class="global-bg"></view>
+
+<!-- 内容容器 -->
+<view class="container">
+  <view wx:if="{{isLoading}}" class="loading-container">
+    <text>正在加载...</text>
+  </view>
+
+  <!-- contact-list 对应之前的 session-list -->
+  <view wx:else class="contact-list"> 
+    <block wx:for="{{companionList}}" wx:key="id">
+      <navigator 
+        class="contact-item" 
+        url="/pages/chat/chat?id={{item.id}}&name={{item.name}}&avatar={{item.src || '/images/default-avatar.png'}}"
+        hover-class="none" 
+      >
+        <image class="avatar" mode="aspectFill" src="{{item.src || '/images/default-avatar.png'}}" />
+        <!-- info 对应之前的 session-info -->
+        <view class="info"> 
+          <text class="name">{{item.name}}</text>
+          <text class="description">{{item.description}}</text>
+        </view>
+      </navigator>
+    </block>
+  </view>
+  
+  <view wx:if="{{!isLoading && companionList.length === 0}}" class="empty-container">
+    <text>你还没有创建任何 AI 伙伴</text>
+  </view>
+</view>

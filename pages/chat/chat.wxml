@@ -1,0 +1,42 @@
+<view class="global-bg"></view>
+
+<scroll-view 
+  class="chat-container" 
+  scroll-y="true" 
+  scroll-top="{{scrollTop}}"
+  scroll-with-animation="true"
+>
+  <view class="message-list">
+    <!-- 循环渲染消息 -->
+    <block wx:for="{{messages}}" wx:key="_id">
+      <view class="message-item {{item.role === 'user' ? 'user-message' : 'ai-message'}}">
+        <!-- AI 头像 -->
+        <image wx:if="{{item.role === 'ai'}}" class="avatar" src="{{companionAvatar}}" />
+        <!-- 用户头像 -->
+        <image wx:if="{{item.role === 'user'}}" class="avatar" src="{{userAvatar}}" />
+        
+        <view class="message-content">
+          <text selectable="true">{{item.content}}</text>
+          <view wx:if="{{item.role === 'ai' && !item.done}}" class="cursor"></view>
+        </view>
+      </view>
+    </block>
+  </view>
+</scroll-view>
+
+<!-- 底部输入栏 -->
+<view class="input-bar-container">
+  <view class="input-bar">
+    <input 
+      class="input-field" 
+      value="{{inputValue}}" 
+      bindinput="onInput" 
+      placeholder="和 {{companionName}} 说点什么吧..."
+      confirm-type="send"
+      bindconfirm="sendMessage"
+      disabled="{{isSending}}"
+      adjust-position="{{false}}"
+    />
+    <button class="send-button" bindtap="sendMessage" disabled="{{isSending || !inputValue}}">发送</button>
+  </view>
+</view>

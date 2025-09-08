@@ -1,0 +1,134 @@
+page {
+    height: 100%;
+  }
+  
+  /* 全局弥散光背景 (与主页完全一致) */
+  .global-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, #fde4ea 0%, #a6c0fe 100%);
+    z-index: -1;
+  }
+  
+  /* 聊天容器不再需要背景色 */
+  .chat-container {
+    box-sizing: border-box;
+    height: 100%;
+    padding-bottom: 140rpx; /* 稍微增加底部距离 */
+  }
+  
+  .message-list {
+    padding: 20rpx;
+  }
+  
+  .message-item {
+    display: flex;
+    margin-bottom: 30rpx;
+  }
+  
+  .avatar {
+    width: 80rpx;
+    height: 80rpx;
+    border-radius: 10rpx;
+  }
+  
+  .message-content {
+    padding: 22rpx 26rpx;
+    border-radius: 20rpx;
+    max-width: 65%;
+    word-break: break-all;
+    position: relative;
+    font-size: 32rpx;
+    line-height: 1.5;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.05); /* 给气泡也加上轻微阴影 */
+  }
+  
+  /* AI 消息 */
+  .ai-message .message-content {
+    background-color: #ffffff;
+    color: #333;
+  }
+
+  /* 新增的输入栏外层容器样式 */
+.input-bar-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background-color: #f7f7f7;
+    border-top: 1rpx solid #e0e0e0;
+    padding-bottom: constant(safe-area-inset-bottom); /* 兼容旧版 iOS */
+    padding-bottom: env(safe-area-inset-bottom); /* 兼容新版 iOS */
+    border-top: lrpx solid #e0e0e0;
+    z-index: 100;
+  }
+  
+  /* 用户消息 */
+  .user-message {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+  .user-message .avatar {
+    margin-left: 20rpx;
+  }
+  .user-message .message-content {
+    background-color: #88d46a; /* 更柔和的绿色 */
+    color: #fff;
+  }
+  
+  /* 输入栏 */
+  .input-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16rpx 20rpx; /* 使用 padding 控制高度和左右间距 */
+    background-color: #f7f7f7;
+}
+  
+.input-field {
+    /* 核心修改：宽度为 80% 减去按钮的左边距 */
+    width: calc(160% - 10rpx);
+    height: 76rpx;
+    background-color: #fff;
+    border-radius: 10rpx;
+    padding: 0 20rpx;
+    font-size: 32rpx;
+    box-sizing: border-box;
+  }
+  
+.send-button {
+    width: 20%; /* <-- 调整按钮宽度 */
+    height: 76rpx;
+    padding: 0; /* <-- 移除内外边距 */
+    font-size: 30rpx;
+    line-height: 76rpx;
+    margin-left: 10rpx;
+    
+    /* 默认/禁用状态的样式 */
+    background-color: #f0f0f0;
+    color: #b2b2b2;
+  }
+
+  .send-button:not([disabled]) {
+    background-color: #07c160; /* 微信绿 */
+    color: #fff;
+  }
+  
+  /* 打字光标动画 */
+  .cursor {
+    display: inline-block;
+    width: 14rpx;
+    height: 36rpx;
+    background-color: #333;
+    animation: blink 1s infinite;
+    vertical-align: text-bottom;
+    margin-left: 5rpx;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
