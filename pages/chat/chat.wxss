@@ -132,3 +132,17 @@ page {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
   }
+
+  .time-stamp {
+    text-align: center;
+    margin: 20rpx auto;
+    padding: 8rpx 20rpx;
+    background-color: rgba(0, 0, 0, 0.1);
+    color: #fff;
+    font-size: 24rpx;
+    border-radius: 8rpx;
+    display: inline-block;
+    left: 50%;
+    transform: translateX(-50%);
+    position: relative;
+  }

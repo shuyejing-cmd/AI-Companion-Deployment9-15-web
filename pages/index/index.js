@@ -1,30 +1,30 @@
 // index.js
 const companionApi = require('../../api/companion.js');
+const chatApi = require('../../api/chat.js'); 
+const app = getApp();
 
 Page({
   data: {
-    companionList: [], // 用于存储 AI 伙伴列表
-    isLoading: true, // 用于显示加载状态
+    companionList: [],
+    isLoading: true,
+    // 【【【关键修改 1：变量名保持一致】】】
+    isMenuShow: false, // 将 showAddMenu 修改为 isMenuShow
   },
 
   onLoad(options) {
     this.fetchCompanions();
   },
   
-  // onShow 会在每次页面展示时触发，可以用于刷新数据
   onShow() {
-    // 如果不是第一次加载，可以考虑在这里也刷新列表
     if(!this.data.isLoading) {
       this.fetchCompanions();
     }
   },
 
-  // 从后端获取伙伴列表
   fetchCompanions() {
     this.setData({ isLoading: true });
     companionApi.getCompanions()
       .then(res => {
-        // 后续可以处理 res 里的数据，比如加上最后一条消息
         this.setData({
           companionList: res,
           isLoading: false
@@ -37,21 +37,52 @@ Page({
       });
   },
 
-  // 点击列表项，跳转到聊天页面
-  goToChat(event) {
-    const companionId = event.currentTarget.dataset.id;
-    const companionName = event.currentTarget.dataset.name;
-    
-    // 通过 URL 参数传递伙伴的 ID 和名字
-    wx.navigateTo({
-      url: `/pages/chat/chat?id=${companionId}&name=${companionName}`
+  // 【【【关键修改 2：函数名保持一致】】】
+  toggleMenu() { // 将 toggleAddMenu 修改为 toggleMenu
+    this.setData({
+      isMenuShow: !this.data.isMenuShow
     });
   },
 
-  // 下拉刷新
+  goToAddCompanion() {
+    // 先隐藏菜单，避免返回时还开着
+    this.setData({
+      isMenuShow: false // 同样，这里也需要修改变量名
+    });
+    wx.navigateTo({
+      url: '/pages/companion-form/companion-form'
+    });
+  },
+
+  async goToChat(event) {
+    const { id, name, avatar } = event.currentTarget.dataset;
+    
+    wx.showLoading({ title: '正在进入...', mask: true }); // 增加一个短暂的加载提示
+
+    try {
+      // 步骤 A: 在跳转前，先预加载第一页的聊天记录
+      const historyMessages = await chatApi.getMessages(id, 20); // 先加载20条
+
+      // 步骤 B: 将预加载的数据存入全局变量
+      app.globalData.prefetchedMessages = historyMessages;
+
+      wx.hideLoading();
+
+      // 步骤 C: 数据准备好后，再执行跳转
+      wx.navigateTo({
+        url: `/pages/chat/chat?id=${id}&name=${name}&avatar=${avatar}`
+      });
+
+    } catch (err) {
+      wx.hideLoading();
+      console.error("预加载聊天记录失败", err);
+      wx.showToast({ title: '进入失败，请重试', icon: 'none' });
+    }
+  },
+
   onPullDownRefresh() {
     this.fetchCompanions().then(() => {
-      wx.stopPullDownRefresh(); // 停止下拉刷新动画
+      wx.stopPullDownRefresh();
     });
   }
 });

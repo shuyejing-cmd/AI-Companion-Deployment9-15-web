@@ -1,14 +1,32 @@
-<!-- 给整个页面一个全局背景 -->
 <view class="global-bg"></view>
 
-<!-- 内容容器 -->
+<view class="header-container">
+  <text class="app-title">Sona</text>
+  
+  <view class="top-menu-button" bindtap="toggleMenu">
+    <image class="menu-icon" src="/images/add-companion-icon.png"></image>
+  </view>
+  
+  <view class="top-action-button">
+    </view>
+</view>
+
+<view class="popup-menu {{isMenuShow ? 'show' : ''}}">
+  <view class="menu-item" bindtap="goToAddCompanion">
+    <image class="menu-item-icon" src="/images/add-companion-icon.png"></image>
+    <text class="menu-item-text">添加AI伙伴</text>
+  </view>
+  </view>
+
+<view wx:if="{{isMenuShow}}" class="menu-overlay" bindtap="toggleMenu"></view>
+
+
 <view class="container">
   <view wx:if="{{isLoading}}" class="loading-container">
     <text>正在加载...</text>
   </view>
 
-  <!-- contact-list 对应之前的 session-list -->
-  <view wx:else class="contact-list"> 
+  <view wx:else class="contact-list">
     <block wx:for="{{companionList}}" wx:key="id">
       <navigator 
         class="contact-item" 
@@ -16,8 +34,7 @@
         hover-class="none" 
       >
         <image class="avatar" mode="aspectFill" src="{{item.src || '/images/default-avatar.png'}}" />
-        <!-- info 对应之前的 session-info -->
-        <view class="info"> 
+        <view class="info">
           <text class="name">{{item.name}}</text>
           <text class="description">{{item.description}}</text>
         </view>
@@ -26,6 +43,6 @@
   </view>
   
   <view wx:if="{{!isLoading && companionList.length === 0}}" class="empty-container">
-    <text>你还没有创建任何 AI 伙伴</text>
+    <text>你还没有创建任何 AI 伙伴\n点击左上角 "+" 创建你的第一个AI伙伴吧</text>
   </view>
 </view>

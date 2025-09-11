@@ -1,68 +1,139 @@
-// pages/chat/chat.js (最终整合版)
+// pages/chat/chat.js
 
+// 导入聊天记录相关的 API
+const chatApi = require('../../api/chat.js'); 
 const TOKEN_KEY = 'access_token';
-const config = require('../../config.js'); // 假设你的 config.js 在项目根目录
+const config = require('../../config.js');
+const app = getApp();
 
 Page({
-  data: {
-    companionId: null,
-    companionAvatar: '',
-    companionName: '',
-    userAvatar: '/images/user-avatar.png', // 默认用户头像
-    messages: [], // 聊天消息列表
-    inputValue: '',
-    isSending: false,     // AI 是否正在回复（用于禁用发送按钮）
-    socketOpen: false,    // WebSocket 是否已连接
-    scrollTop: 99999,     // 用于控制滚动到底部
-  },
-
-  socketTask: null, // 在 Page 实例上存储 socketTask
-
-  onLoad(options) {
-    // 页面加载时，从其他页面跳转过来的参数中获取伙伴信息
-    const { id, name, avatar } = options;
-    if (!id || !name) {
-      wx.showToast({ title: '参数错误', icon: 'none' });
-      wx.navigateBack();
-      return;
-    }
-
-    this.setData({ 
-      companionId: id,
-      companionName: name,
-      companionAvatar: avatar 
-    });
+    data: {
+      companionId: null,
+      companionAvatar: '',
+      companionName: '',
+      userAvatar: '/images/user-avatar.png',
+      messages: [],
+      inputValue: '',
+      isSending: false,
+      socketOpen: false,
+      scrollTop: 99999,
+    },
+  
+    socketTask: null,
+  
+    onLoad(options) {
+      const { id, name, avatar } = options;
+      if (!id || !name) {
+        wx.showToast({ title: '参数错误', icon: 'none' });
+        wx.navigateBack();
+        return;
+      }
+  
+      this.setData({ 
+        companionId: id,
+        companionName: name,
+        companionAvatar: avatar || '/images/default-avatar.png'
+      });
+      
+      wx.setNavigationBarTitle({ title: name });
+      
+      // --- 【【【关键修改：消费预加载数据】】】 ---
+      // 1. 检查全局变量中是否存在预加载好的消息
+      if (app.globalData.prefetchedMessages) {
+        console.log("命中预加载数据，立即渲染！");
+        // 2. 如果有，立即使用这批数据进行首次渲染
+        this.initialRender(app.globalData.prefetchedMessages);
+        // 3. 用完后必须清空，避免影响下一个聊天窗口
+        app.globalData.prefetchedMessages = null; 
+      } else {
+        console.log("未命中预加载，常规加载历史记录...");
+        // 4. 如果没有（比如通过分享链接直接进入），则走原来的常规加载流程
+        this.loadHistoryMessages();
+      }
+      
+      this.connectWebSocket();
+    },
     
-    // 设置导航栏标题为伙伴名称
-    wx.setNavigationBarTitle({ title: name });
-    this.connectWebSocket();
+    // --- 【【【新增：专门用于首次渲染的函数】】】 ---
+    initialRender(messages) {
+      // 确保历史消息的光标不会闪烁
+      messages.forEach(msg => msg.done = true);
+      const processedMessages = this.processMessages(messages);
+      this.setData({ messages: processedMessages });
+      this.scrollToBottom();
+    },
+  
+    // `loadHistoryMessages` 函数现在主要作为备用，或用于将来的“下拉加载更多”
+    async loadHistoryMessages() {
+      wx.showLoading({ title: '加载记录中...' });
+      try {
+        const historyMessages = await chatApi.getMessages(this.data.companionId);
+        // 直接调用 initialRender 复用渲染逻辑
+        this.initialRender(historyMessages); 
+        wx.hideLoading();
+      } catch (err) {
+        wx.hideLoading();
+        console.error("加载历史消息失败", err);
+        wx.showToast({ title: '加载历史失败', icon: 'none' });
+      }
+    },
+  
+    onUnload() {
+      this.closeWebSocket();
+    },
+  
+
+  // --- 新增：核心的消息处理器，用于添加时间戳 ---
+  processMessages(newMessages, existingMessages = []) {
+    let lastTimestamp = existingMessages.length > 0 
+      // 获取上一条消息的时间戳，注意健壮性
+      ? new Date(existingMessages[existingMessages.length - 1].timestamp || existingMessages[existingMessages.length - 1].created_at).getTime() 
+      : 0;
+
+    const tenMinutes = 10 * 60 * 1000;
+
+    newMessages.forEach(msg => {
+      // 为 wxml 的 key 准备一个唯一的 _id
+      msg._id = msg.id || (msg.role + '_' + Date.now() + Math.random()); 
+      
+      const currentTimestamp = new Date(msg.created_at).getTime();
+      // 统一保存一个原始时间戳字段
+      msg.timestamp = msg.created_at;
+
+      // 如果当前消息与上一条消息的时间间隔大于10分钟，则计算并显示时间
+      if (currentTimestamp - lastTimestamp > tenMinutes) {
+        msg.displayTime = this.formatDisplayTime(currentTimestamp);
+        lastTimestamp = currentTimestamp;
+      } else {
+        msg.displayTime = null;
+      }
+    });
+
+    return [...existingMessages, ...newMessages];
+  },
+  
+  // --- 新增：时间格式化工具 ---
+  formatDisplayTime(timestamp) {
+    const date = new Date(timestamp);
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const hour = ('0' + date.getHours()).slice(-2);
+    const minute = ('0' + date.getMinutes()).slice(-2);
+    // 格式: 9月9日 11:53
+    return `${month}月${day}日 ${hour}:${minute}`;
   },
 
-  onUnload() {
-    // 页面卸载时，主动关闭 WebSocket 连接
-    this.closeWebSocket();
-  },
-
+  // --- WebSocket 相关函数 ---
   connectWebSocket() {
     const token = wx.getStorageSync(TOKEN_KEY);
     if (!token) {
       wx.showToast({ title: '请先登录', icon: 'none' });
-      // 在实际项目中，这里可以跳转到登录页
-      // wx.navigateTo({ url: '/pages/login/login' });
       wx.navigateBack();
       return;
     }
-
-    // --- 核心修改：对 Token 进行 URL 编码 ---
     const encodedToken = encodeURIComponent(token);
-    
-    // 构造 WebSocket URL，注意替换协议和拼接路径
     const wsUrl = config.baseUrl.replace('http', 'ws') + `/chat/ws/${this.data.companionId}?token=${encodedToken}`;
-
-    console.log("正在连接 WebSocket (Token 已编码):", wsUrl);
-
     this.socketTask = wx.connectSocket({ url: wsUrl });
-    // 统一处理 WebSocket 的所有生命周期事件
     this.onWebSocketEvents();
   },
   
@@ -75,30 +146,20 @@ Page({
   onWebSocketEvents() {
     if (!this.socketTask) return;
 
-    this.socketTask.onOpen(() => {
-      console.log('WebSocket 连接已打开！');
-      this.setData({ socketOpen: true });
-    });
-
-    this.socketTask.onClose((res) => {
-      console.log('WebSocket 连接已关闭！', res);
-      this.setData({ socketOpen: false, isSending: false });
-    });
-
-    this.socketTask.onError((res) => {
-      console.error('WebSocket 连接出错！', res);
+    this.socketTask.onOpen(() => this.setData({ socketOpen: true }));
+    this.socketTask.onClose(() => this.setData({ socketOpen: false, isSending: false }));
+    this.socketTask.onError(() => {
       this.setData({ isSending: false, socketOpen: false });
-      wx.showToast({ title: '连接出错，请检查网络和后台服务', icon: 'none' });
+      wx.showToast({ title: '连接出错', icon: 'none' });
     });
 
+    // --- 修改：WebSocket 消息处理 ---
     this.socketTask.onMessage((res) => {
       const receivedText = res.data;
       
-      // 检查流结束标志
       if (receivedText === '[END_OF_STREAM]') {
         this.setData({ isSending: false });
         wx.setNavigationBarTitle({ title: this.data.companionName });
-        // 标记最后一条 AI 消息为“完成”状态，停止光标动画等
         const lastMessageIndex = this.data.messages.length - 1;
         if (lastMessageIndex >= 0 && this.data.messages[lastMessageIndex].role === 'ai') {
           this.setData({ [`messages[${lastMessageIndex}].done`]: true });
@@ -106,7 +167,6 @@ Page({
         return;
       }
       
-      // 检查错误标志
       if(receivedText.startsWith('[ERROR]')) {
         wx.showToast({ title: 'AI 思考时出错了', icon: 'none' });
         this.setData({ isSending: false });
@@ -114,25 +174,23 @@ Page({
         return;
       }
 
-      // 处理正常的流式消息
       const messages = this.data.messages;
       const lastMessage = messages[messages.length - 1];
 
-      // 如果最后一条消息是 AI 发的且未完成，则追加内容
       if (lastMessage && lastMessage.role === 'ai' && !lastMessage.done) {
         const updatedContent = lastMessage.content + receivedText;
         this.setData({ [`messages[${messages.length - 1}].content`]: updatedContent });
       } else {
-        // 否则，创建一条新的 AI 消息
+        // AI 的第一条流式消息，创建一个新对象
         const newAiMessage = {
-          _id: 'ai_' + Date.now(), // 简单的唯一 ID，用于 wxml 的 wx:key
           role: 'ai',
           content: receivedText,
-          done: false, // 标记为未完成，用于可能的打字机效果
+          done: false,
+          created_at: new Date().toISOString(), // 赋予当前时间
         };
-        this.setData({ messages: [...messages, newAiMessage] });
+        const processed = this.processMessages([newAiMessage], this.data.messages);
+        this.setData({ messages: processed });
       }
-      // 实时滚动到底部
       this.scrollToBottom();
     });
   },
@@ -141,53 +199,39 @@ Page({
     this.setData({ inputValue: event.detail.value });
   },
 
+  // --- 修改：发送消息处理 ---
   sendMessage() {
     const userMessage = this.data.inputValue.trim();
-    // 防止发送空消息或在 AI 回复时重复发送
     if (!userMessage || this.data.isSending || !this.data.socketOpen) return;
     
-    // 提升用户体验：发送后立即改变导航栏标题
     wx.setNavigationBarTitle({ title: '对方正在输入中...' });
 
-    // 立即在界面上显示用户发送的消息
+    // 准备要显示在界面上的用户消息对象
     const newUserMessage = {
-      _id: 'user_' + Date.now(),
       role: 'user',
       content: userMessage,
-      avatar: this.data.userAvatar
+      created_at: new Date().toISOString(), // 赋予当前时间
     };
 
+    // 使用 processMessages 来处理并添加新消息
+    const processedUserMsg = this.processMessages([newUserMessage], this.data.messages);
     this.setData({
-      messages: [...this.data.messages, newUserMessage],
+      messages: processedUserMsg,
       inputValue: '',
       isSending: true,
     });
     
-    // 创建一条空的 AI 消息占位，用于接收流式数据
-    const newAiMessage = {
-      _id: 'ai_' + Date.now(),
-      role: 'ai',
-      content: '',
-      done: false,
-    };
-    this.setData({ messages: [...this.data.messages, newAiMessage] });
-    
     this.scrollToBottom();
 
-    // 通过 WebSocket 发送消息到后端
-    this.socketTask.send({
-      data: userMessage,
-      fail: (err) => {
-        console.error("消息发送失败", err);
-        wx.setNavigationBarTitle({ title: this.data.companionName });
-        this.setData({ isSending: false });
-        wx.showToast({ title: '发送失败', icon: 'none' });
-      }
-    });
+    this.socketTask.send({ data: userMessage });
   },
 
-  // 滚动到底部的辅助函数
   scrollToBottom() {
-    this.setData({ scrollTop: this.data.scrollTop + 1000 });
+    // 使用 wx.createSelectorQuery 来获取滚动视图的高度，实现更精确的滚动
+    wx.createSelectorQuery().select('.message-list').boundingClientRect(rect => {
+      if(rect){
+        this.setData({ scrollTop: rect.height });
+      }
+    }).exec();
   }
 });

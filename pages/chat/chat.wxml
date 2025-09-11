@@ -7,12 +7,12 @@
   scroll-with-animation="true"
 >
   <view class="message-list">
-    <!-- 循环渲染消息 -->
     <block wx:for="{{messages}}" wx:key="_id">
+      
+      <view wx:if="{{item.displayTime}}" class="time-stamp">{{item.displayTime}}</view>
+      
       <view class="message-item {{item.role === 'user' ? 'user-message' : 'ai-message'}}">
-        <!-- AI 头像 -->
         <image wx:if="{{item.role === 'ai'}}" class="avatar" src="{{companionAvatar}}" />
-        <!-- 用户头像 -->
         <image wx:if="{{item.role === 'user'}}" class="avatar" src="{{userAvatar}}" />
         
         <view class="message-content">
@@ -20,11 +20,11 @@
           <view wx:if="{{item.role === 'ai' && !item.done}}" class="cursor"></view>
         </view>
       </view>
+
     </block>
   </view>
 </scroll-view>
 
-<!-- 底部输入栏 -->
 <view class="input-bar-container">
   <view class="input-bar">
     <input 

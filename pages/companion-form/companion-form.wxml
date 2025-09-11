@@ -1,0 +1,56 @@
+<view class="form-container">
+  <view class="form-item">
+    <text class="form-label">伙伴头像</text>
+    <image class="avatar-uploader" src="{{form.src || '/images/default-avatar.png'}}" bindtap="chooseAvatar" mode="aspectFill"></image>
+  </view>
+
+  <view class="form-item">
+    <text class="form-label">伙伴昵称</text>
+    <input 
+      class="form-input" 
+      placeholder="给你的伙伴起个名字" 
+      value="{{form.name}}" 
+      bindinput="handleInput" 
+      data-field="name"
+    />
+  </view>
+
+  <view class="form-item">
+    <text class="form-label">伙伴性别</text>
+    <radio-group class="form-radio-group" bindchange="onGenderChange">
+      <label class="radio">
+        <radio value="MALE" checked="{{form.gender === 'MALE'}}"/>男
+      </label>
+      <label class="radio">
+        <radio value="FEMALE" checked="{{form.gender === 'FEMALE'}}"/>女
+      </label>
+       <label class="radio">
+        <radio value="NONE" checked="{{form.gender === 'NONE'}}"/>保密
+      </label>
+    </radio-group>
+  </view>
+
+  <view class="form-item column">
+    <text class="form-label">角色设定 (Instructions)</text>
+    <textarea 
+      class="form-textarea" 
+      placeholder="定义伙伴的核心人设、背景故事、说话风格。这是最重要的部分！" 
+      value="{{form.instructions}}" 
+      bindinput="handleInput" 
+      data-field="instructions"
+    ></textarea>
+  </view>
+  
+  <view class="form-item column">
+    <text class="form-label">示例对话 (Seed)</text>
+    <textarea 
+      class="form-textarea" 
+      placeholder="提供一段具体的对话例子，帮助AI学习如何与你互动。" 
+      value="{{form.seed}}" 
+      bindinput="handleInput" 
+      data-field="seed"
+    ></textarea>
+  </view>
+
+  <button class="submit-btn" bindtap="handleSubmit">保存伙伴</button>
+</view>

@@ -1,48 +1,162 @@
+/* pages/index/index.wxss (带左上角菜单版) */
+
 page {
     height: 100%;
   }
   
-  /* 全局弥散光背景 */
   .global-bg {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    /* 这是一个简化的弥散光效果，你可以替换成自己的背景图 */
     background: linear-gradient(120deg, #fde4ea 0%, #a6c0fe 100%);
     z-index: -1;
   }
   
-  /* 之前提供的 CSS 代码，稍作调整 */
+  /* 顶部 Header 容器样式 */
+  .header-container {
+    background-color: transparent; 
+    padding-top: calc(env(safe-area-inset-top) + 100rpx); /* Sona距离屏幕顶部的总距离 */
+    padding-right: 30rpx; 
+    padding-bottom: 30rpx; 
+    padding-left: 30rpx; 
+    
+    border-bottom: none;
+    box-sizing: border-box;
+    
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+  
+    display: flex;
+    justify-content: center; /* Sona 标题居中 */
+    align-items: center; 
+    flex-direction: column;
+  }
+  
+  .app-title {
+    font-size: 38rpx;
+    font-weight: 600;
+    color: #111;
+    margin-left: 0; 
+  }
+  
+  /* 【【【新加：左上角和右上角按钮样式】】】 */
+  .top-menu-button, .top-action-button {
+    position: fixed; /* 绝对定位，相对于 viewport */
+    top: calc(env(safe-area-inset-top) + 100rpx); /* 距离顶部安全区域 + 一点间距 */
+    width: 60rpx; /* 按钮大小 */
+    height: 60rpx;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 101; /* 确保在 header 和菜单之上 */
+  }
+  
+  .top-menu-button {
+    left: 30rpx; /* 左上角位置 */
+  }
+  
+  .top-action-button {
+    right: 30rpx; /* 右上角位置 */
+  }
+  
+  .menu-icon {
+    width: 40rpx; /* 图标大小 */
+    height: 40rpx;
+  }
+  /* 如果有其他操作图标，可以定义 .action-icon 样式 */
+  
+  
+  /* 【【【新加：弹出菜单样式】】】 */
+  .popup-menu {
+    position: fixed;
+    top: calc(env(safe-area-inset-top) + 20rpx + 60rpx + 10rpx); /* 菜单在按钮下方，并留出一些间距 */
+    left: 30rpx;
+    background-color: rgba(255, 255, 255, 0.95); /* 半透明白色背景 */
+    backdrop-filter: blur(10px); /* 毛玻璃效果 */
+    border-radius: 16rpx;
+    box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.15);
+    padding: 10rpx 0;
+    min-width: 250rpx;
+    transform: translateX(-120%); /* 默认隐藏在左侧屏幕外 */
+    transition: transform 0.3s ease-out; /* 滑动动画 */
+    z-index: 102; /* 确保菜单在最上层 */
+    overflow: hidden; /* 防止内容超出圆角 */
+  }
+  
+  .popup-menu.show {
+    transform: translateX(0); /* 显示时滑入 */
+  }
+  
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 20rpx 30rpx;
+    color: #333;
+    font-size: 30rpx;
+    transition: background-color 0.2s;
+  }
+  
+  .menu-item:active {
+    background-color: #f0f0f0;
+  }
+  
+  .menu-item-icon {
+    width: 36rpx;
+    height: 36rpx;
+    margin-right: 20rpx;
+  }
+  
+  .menu-item-text {
+    flex-grow: 1;
+  }
+  
+  /* 遮罩层样式 */
+  .menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.3); /* 半透明黑色 */
+    z-index: 101; /* 在菜单之下，内容之上 */
+  }
+  
+  
+  /* 列表容器 */
+  .container {
+    padding-top: 0; 
+  }
+  
   .contact-list {
-    padding-top: 20rpx;
+    padding-top: calc(env(safe-area-inset-top) + 100rpx + 60rpx); 
     width: 100%;
     box-sizing: border-box;
   }
   
+  /* 列表项 - 毛玻璃质感 */
   .contact-item {
     width: calc(100% - 60rpx);
     margin: 0 auto 20rpx auto;
     display: flex;
     align-items: center;
     padding: 20rpx 30rpx;
-
-    
-    /* 毛玻璃质感 */
     background-color: rgba(255, 255, 255, 0.6);
-    /* backdrop-filter 在小程序中不是所有机型都支持，但可以写上 */
     backdrop-filter: blur(15px);
-    
     border-radius: 24rpx;
     border: 1rpx solid rgba(255, 255, 255, 0.8);
-  
-    /* 柔和的阴影 */
     box-shadow: 0px 8px 25px rgba(180, 180, 220, 0.15);
     transition: all 0.2s ease-in-out;
   }
   
-  /* 点击时的交互效果 */
+  .contact-item:last-child {
+    border-bottom: none;
+  }
+  
   .contact-item:active {
     transform: scale(0.98);
     box-shadow: 0px 4px 15px rgba(180, 180, 220, 0.2);
@@ -61,7 +175,7 @@ page {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    overflow: hidden; /* 防止文本溢出撑开布局 */
+    overflow: hidden;
   }
   
   .name {
@@ -69,7 +183,6 @@ page {
     color: #2c2c2c;
     font-weight: 500;
     margin-bottom: 8rpx;
-    /* 确保文本截断 */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -83,11 +196,20 @@ page {
     text-overflow: ellipsis;
   }
   
-  
   .loading-container, .empty-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 80vh; /* 调整高度，避免撑满全屏 */
+    height: 80vh;
     color: #999;
+  }
+  
+  .empty-container {
+    padding-top: calc(env(safe-area-inset-top) + 100rpx);
+  }
+  
+  .empty-container text {
+    white-space: pre-line;
+    text-align: center;
+    line-height: 1.6;
   }
