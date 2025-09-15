@@ -12,6 +12,61 @@ page {
     background: linear-gradient(120deg, #fde4ea 0%, #a6c0fe 100%);
     z-index: -1;
   }
+
+  .custom-nav-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #f7f8fa; /* Or your desired background */
+    z-index: 1000;
+    border-bottom: 1rpx solid #e0e0e0;
+  }
+  
+  .nav-bar-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Center the title container */
+    height: 44px; /* Standard navigation bar content height */
+  }
+  
+  .back-button {
+    position: absolute;
+    left: 20rpx;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 10rpx;
+  }
+  
+  .back-icon {
+    width: 36rpx;
+    height: 36rpx;
+  }
+  
+  .title-container {
+    display: flex;
+    align-items: center;
+    padding: 10rpx 20rpx;
+    border-radius: 16rpx;
+    transition: background-color 0.2s;
+  }
+  .title-container:active {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+  
+  .nav-bar-title {
+    font-size: 34rpx;
+    font-weight: 600;
+    color: #333;
+  }
+  
+  .settings-entry-icon {
+    width: 28rpx;
+    height: 28rpx;
+    margin-left: 10rpx;
+    opacity: 0.5;
+  }
   
   /* 聊天容器不再需要背景色 */
   .chat-container {

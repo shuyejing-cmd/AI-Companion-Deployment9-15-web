@@ -1,0 +1,98 @@
+page {
+    background-color: #f7f8fa;
+  }
+  
+  .settings-container {
+    padding: 24rpx;
+  }
+  
+  .settings-group {
+    background-color: #fff;
+    border-radius: 16rpx;
+    margin-bottom: 24rpx;
+    overflow: hidden;
+  }
+  
+  .group-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #333;
+    padding: 30rpx;
+    border-bottom: 1rpx solid #f0f0f0;
+  }
+  
+  .file-list {
+    padding: 0 30rpx;
+  }
+  
+  .file-item {
+    display: flex;
+    align-items: center;
+    padding: 30rpx 0;
+    border-bottom: 1rpx solid #f7f8fa;
+  }
+  
+  .file-item:last-child {
+    border-bottom: none;
+  }
+  
+  .file-icon {
+    width: 50rpx;
+    height: 50rpx;
+    margin-right: 20rpx;
+    flex-shrink: 0;
+  }
+  
+  .file-info {
+    flex-grow: 1;
+    overflow: hidden;
+  }
+  
+  .file-name {
+    font-size: 30rpx;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .file-meta {
+    font-size: 24rpx;
+    color: #999;
+    margin-top: 8rpx;
+  }
+  
+  .file-status {
+    padding: 6rpx 12rpx;
+    border-radius: 8rpx;
+    font-size: 22rpx;
+    margin-left: 20rpx;
+    flex-shrink: 0;
+  }
+  .status-INDEXED { background-color: #e6f7f2; color: #07c160; }
+  .status-PROCESSING { background-color: #e6f4ff; color: #1989fa; }
+  .status-FAILED { background-color: #fde4ea; color: #ee0a24; }
+  .status-UPLOADED { background-color: #f2f3f5; color: #999; }
+  
+  
+  .delete-btn {
+    width: 80rpx;
+    height: 50rpx;
+    /* ... add styles for delete button icon ... */
+  }
+  
+  .empty-list, .loading-list {
+    text-align: center;
+    color: #999;
+    padding: 60rpx 0;
+    font-size: 28rpx;
+  }
+  
+  .upload-button-container {
+    padding: 20rpx;
+  }
+  
+  .upload-btn {
+    background-color: #07c160;
+    color: #fff;
+  }

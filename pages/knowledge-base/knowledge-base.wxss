@@ -1,0 +1,41 @@
+page {
+    background-color: #f7f8fa;
+    font-size: 32rpx;
+  }
+  .settings-container {
+    padding-top: 20rpx;
+  }
+  .menu-group {
+    background-color: #fff;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30rpx;
+    position: relative;
+    transition: background-color 0.2s;
+  }
+  .menu-item:active {
+    background-color: #f7f8fa;
+  }
+  .menu-item::after {
+    content: '';
+    position: absolute;
+    left: 30rpx;
+    right: 0;
+    bottom: 0;
+    height: 1rpx;
+    background-color: #f0f0f0;
+  }
+  .menu-item:last-child::after {
+    display: none;
+  }
+  .menu-label {
+    color: #333;
+  }
+  .arrow-icon {
+    width: 28rpx;
+    height: 28rpx;
+    opacity: 0.4;
+  }

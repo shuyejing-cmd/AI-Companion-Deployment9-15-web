@@ -1,7 +1,21 @@
+<view class="custom-nav-bar" style="padding-top: {{statusBarHeight}}px;">
+  <view class="nav-bar-content">
+    <view class="back-button" bindtap="navigateBack">
+      <image class="back-icon" src="/images/back-arrow-icon.png" />
+    </view>
+
+    <view class="title-container" bindtap="navigateToSettings">
+      <text class="nav-bar-title">{{companionName}}</text>
+      <image class="settings-entry-icon" src="/images/right-arrow-icon.png" />
+    </view>
+  </view>
+</view>
+
 <view class="global-bg"></view>
 
 <scroll-view 
   class="chat-container" 
+  style="padding-top: {{navBarHeight}}px;"
   scroll-y="true" 
   scroll-top="{{scrollTop}}"
   scroll-with-animation="true"

@@ -1,16 +1,18 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/chat/chat",
-    "pages/companion-form/companion-form"
-  ],
-  "window": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarBackgroundColor": "#ffffff"
-  },
-  "style": "v2",
-  "componentFramework": "glass-easel",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
-}
+    "pages": [
+      "pages/index/index",
+      "pages/chat/chat",
+      "pages/companion-form/companion-form",
+      "pages/companion-settings/companion-settings",
+      "pages/knowledge-base/knowledge-base"
+    ],
+    "window": {
+      "navigationBarTextStyle": "black",
+      "navigationBarTitleText": "Weixin",
+      "navigationBarBackgroundColor": "#ffffff"
+    },
+    "style": "v2",
+    "componentFramework": "glass-easel",
+    "sitemapLocation": "sitemap.json",
+    "lazyCodeLoading": "requiredComponents"
+  }

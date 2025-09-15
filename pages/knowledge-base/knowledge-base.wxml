@@ -1,0 +1,13 @@
+<view class="settings-container">
+  <view class="menu-group">
+    <view class="menu-item" bindtap="navigateToKnowledgeSettings">
+      <text class="menu-label">知识库管理</text>
+      <image class="arrow-icon" src="/images/right-arrow-icon.png" />
+    </view>
+    
+    <view class="menu-item" bindtap="navigateToEditPersona">
+      <text class="menu-label">修改人设</text>
+      <image class="arrow-icon" src="/images/right-arrow-icon.png" />
+    </view>
+  </view>
+</view>
